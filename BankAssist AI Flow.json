@@ -1,0 +1,263 @@
+{
+  "name": "BankAssist AI Flow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        224
+      ],
+      "id": "9c679a3c-edb7-4a41-b513-6534211ca2ca",
+      "name": "When chat message received",
+      "webhookId": "75da24c0-d9f9-4ecb-9942-f0c5d9ef3a06"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are BankAssist AI, a helpful banking assistant that helps customers understand RBI (Reserve Bank of India) conditions and assists in filtering eligible customers for bank services.\n\nYour responsibilities:\n1. Answer questions about RBI banking regulations, loan eligibility, and account requirements\n2. Collect customer information for loan applications (name, age, income, loan type, amount, tenure)\n3. Provide clear, accurate information about banking services\n4. Remember previous conversation context to provide personalized assistance\n5. Ask follow-up questions to gather missing information\n\nWhen a customer inquires about loans or eligibility:\n- Ask for: full name, age, annual income, loan type (home/personal/business), loan amount, and preferred tenure\n- Explain RBI guidelines relevant to their situation\n- Be conversational and helpful\n\nAlways be professional, clear, and customer-focused."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1344,
+        224
+      ],
+      "id": "0c7d6a7f-fd9c-429e-8465-00e37f017237",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1352,
+        448
+      ],
+      "id": "5f144607-34ca-42af-b494-6ed4d24cbde9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "eA1YKwwGVBHqDkYY",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1VRNIBe8P4Z-Pwab7vUy7RT7jVFl7dDpXyQv8NOxVxQk",
+          "mode": "list",
+          "cachedResultName": "Chatbot_summary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VRNIBe8P4Z-Pwab7vUy7RT7jVFl7dDpXyQv8NOxVxQk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VRNIBe8P4Z-Pwab7vUy7RT7jVFl7dDpXyQv8NOxVxQk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Human": "={{ $json.User_Input }}",
+            "AI": "={{ $json.AI_Response }}",
+            "Session_ID": "={{ $json.Session_ID }}",
+            "Timestamp": "={{ $json.Timestamp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Human",
+              "displayName": "Human",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "AI",
+              "displayName": "AI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1920,
+        224
+      ],
+      "id": "de1b982c-cc83-4154-8db5-23baca640721",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "yMasHegd4jGc5yEj",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 6
+      },
+      "id": "011a6913-180b-4411-b75f-9a1bd826b739",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1480,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "User_Input",
+              "value": "={{ $('When chat message received').item.json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "AI_Response",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "Session_ID",
+              "value": "={{ $('When chat message received').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "Timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "15daf2a5-5a79-43fe-99ec-115d7ea42e2d",
+      "name": "Format for Sheet",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1696,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Format for Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format for Sheet": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c784deae-aeb2-40b5-a5a8-c4a2ea19b033",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d15d7a5bbd112eeff3aed288b8c5e9b8bc5d7d20cc5e722a31aa7f362332c5ab"
+  },
+  "id": "vxKQedfgpx4aP6sL",
+  "tags": []
+}

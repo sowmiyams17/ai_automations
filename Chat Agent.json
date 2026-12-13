@@ -1,0 +1,268 @@
+{
+  "name": "Chat Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        0
+      ],
+      "id": "a23ebf5b-3b54-4f5a-91c2-d72cf45aae58",
+      "name": "When chat message received",
+      "webhookId": "568c7a99-70ae-4377-af8c-ec12620b582f"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "92c187c2-087f-45cf-8820-625bb840fe35",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        336,
+        176
+      ],
+      "id": "a15b5e9f-87ce-45df-b37c-ca00f94ef8e6",
+      "name": "Gemini-2.5-flash model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yaW8FHIt9WrPzwRm",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{'CHAT_INPUT:\\n' +  $('When chat message received').item.json.chatInput + '\\n\\n' }}"
+            },
+            {
+              "action": "insert",
+              "text": "={{'CHAT_RESPONSE:\\n' +  $('AI Agent').item.json.output + '\\n\\n\\n' }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        864,
+        0
+      ],
+      "id": "377aca89-68f6-4e51-ab1c-b41f3cc3025e",
+      "name": "append_output",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "mcqGuQJ5aLFpbPCw",
+          "name": "GoogleAPI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.documentId }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "715c738e-7bdc-45f2-be31-fa44e6a82012",
+      "name": "download_docs",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "2uf6GcLmobvQvnUj",
+          "name": "DriveAPI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "nivi9041@gmail.com",
+        "subject": "Chat Response Document",
+        "emailType": "text",
+        "message": "Hi, here is your chat document generated automatically.",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1216,
+        0
+      ],
+      "id": "4f352c40-8f00-4d0d-b66d-5d48ee1a2330",
+      "name": "mail_docs",
+      "webhookId": "4c556cf1-5023-4b7e-896b-259fe6959871",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "LwNlbfCb474bTa8J",
+          "name": "GmailAuth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "1jSFC_KfCuSkTMV-8bcL0UcEpHUKp2cex",
+        "title": "={{ 'chat-' + new Date().toISOString().replace(/[:.]/g, '-') }}\n"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        688,
+        0
+      ],
+      "id": "16ddeac0-6bc0-403b-ad28-a53ef88a3996",
+      "name": "create_docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "mcqGuQJ5aLFpbPCw",
+          "name": "GoogleAPI"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryMongoDbChat",
+      "typeVersion": 1,
+      "position": [
+        496,
+        176
+      ],
+      "id": "71658795-7699-43dc-848b-be0e05066c7f",
+      "name": "MongoDB Chat Memory",
+      "credentials": {
+        "mongoDb": {
+          "id": "o4PytVvPd5iEFAfh",
+          "name": "MongoDB account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini-2.5-flash model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "create_docs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "append_output": {
+      "main": [
+        [
+          {
+            "node": "download_docs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "download_docs": {
+      "main": [
+        [
+          {
+            "node": "mail_docs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_docs": {
+      "main": [
+        [
+          {
+            "node": "append_output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "26efcbfe-edca-4d16-aa89-3a7c99167a5a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1a27df65fbb2977c51bd69f8685377b9c3f92963f72ca233ed1a744292defa5d"
+  },
+  "id": "yDfc9UwehyZhLGcL",
+  "tags": []
+}

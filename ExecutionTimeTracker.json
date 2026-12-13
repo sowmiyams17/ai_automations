@@ -1,0 +1,664 @@
+{
+  "name": "ExecutionTimeTracker",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        112
+      ],
+      "id": "473a70f1-a1de-4ff7-9245-d13bb094b870",
+      "name": "When chat message received",
+      "webhookId": "15534b18-3a01-4bf8-acdb-8d5a93e26092"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        832,
+        48
+      ],
+      "id": "17ae9c08-e160-49a9-8a0c-e64f9db1ba39",
+      "name": "AI Agent",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        864,
+        224
+      ],
+      "id": "f6f1a02c-816d-46fb-9790-56d82070a77e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "meZ4WHO5drOSZwUK",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        992,
+        224
+      ],
+      "id": "750234ee-798a-4123-a1be-537e43f0528a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1cYicBsS8uZPK6MLhiMimY_0DeXDcBEHCitR6tO0A20c/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cYicBsS8uZPK6MLhiMimY_0DeXDcBEHCitR6tO0A20c/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "human_input": "={{ $node[\"When chat message received\"].json.chatInput }}",
+            "ai_output": "={{ $node[\"AI Agent\"].json.output }}",
+            "timestamp": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "human_input",
+              "displayName": "human_input",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ai_output",
+              "displayName": "ai_output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1648,
+        112
+      ],
+      "id": "e3c3c1d0-106b-4c42-b4af-cddc4536cf02",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7t8UO7k3zvRlr4V3",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  ...$json,\n  startTime1: Date.now()\n}]\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        112
+      ],
+      "id": "dde0c6ed-6b8f-4833-a142-5ecfa0165b95",
+      "name": "Start Timer 1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const start = $items(\"Start Timer 1\")[0].json.startTime1;\nconst end = Date.now();\n\nreturn [{\n  ...$json,\n  endTime1: end,\n  elapsedAI: end - start\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        112
+      ],
+      "id": "da95f26f-ad49-40b4-bb07-4bfa9a992fe2",
+      "name": "End Timer 1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  ...$json,\n  startTime2: Date.now()\n}]\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1424,
+        112
+      ],
+      "id": "fb72f66c-e851-4a26-b5b6-788bb004a2b0",
+      "name": "Start Timer 2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const start = $items(\"Start Timer 2\")[0].json.startTime2;\nconst end = Date.now();\n\nreturn [{\n  ...$json,\n  endTime2: end,\n  elapsedSheet: end - start\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1872,
+        112
+      ],
+      "id": "318e5ac2-4cf9-4aed-bdf6-d3795469997b",
+      "name": "End Timer 2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ai = $items(\"End Timer 1\")[0].json.elapsedAI || 0;\nconst sheet = $items(\"End Timer 2\")[0].json.elapsedSheet || 0;\n\nreturn [{\n  stepAI_ms: ai,\n  stepSheet_ms: sheet,\n  total_ms: ai + sheet,\n  human_input: $items(\"When chat message received\")[0].json.chatInput,\n  ai_output: $items(\"AI Agent\")[0].json.output || \"\",\n  timestamp: new Date().toISOString()\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2096,
+        112
+      ],
+      "id": "b3a829db-4c59-40a1-939b-48fb098dd412",
+      "name": "Combine Timers"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1UqlobYL1OBqgj27jnNzimR4f6JsGRHrcewvNWe9uyT8/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UqlobYL1OBqgj27jnNzimR4f6JsGRHrcewvNWe9uyT8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "stepAI_ms": "={{$json.stepAI_ms}}",
+            "stepSheet_ms": "={{$json.stepSheet_ms}}",
+            "total_ms": "={{$json.total_ms}}",
+            "human_input": "={{$json.human_input}}",
+            "ai_output": "={{$json.ai_output}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "stepAI_ms",
+              "displayName": "stepAI_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stepSheet_ms",
+              "displayName": "stepSheet_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_ms",
+              "displayName": "total_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "human_input",
+              "displayName": "human_input",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ai_output",
+              "displayName": "ai_output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2320,
+        112
+      ],
+      "id": "81c51f5f-1cf5-4e29-8a84-bee355c78f4e",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7t8UO7k3zvRlr4V3",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 23
+            }
+          ]
+        }
+      },
+      "id": "c6f05719-731c-4508-bf17-86b38ba6d05d",
+      "name": "Schedule Analysis Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1UqlobYL1OBqgj27jnNzimR4f6JsGRHrcewvNWe9uyT8/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UqlobYL1OBqgj27jnNzimR4f6JsGRHrcewvNWe9uyT8/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "ae4f3e56-fa7d-4445-90c0-d5f0f34560d0",
+      "name": "Read Timing Data",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        432
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ELc0Em7RZa89BbMx",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all timing data from the sheet\nconst items = $input.all();\n\n// Skip header row and process data\nconst timingData = items.slice(1).map(item => ({\n  stepAI_ms: parseFloat(item.json.stepAI_ms) || 0,\n  stepSheet_ms: parseFloat(item.json.stepSheet_ms) || 0,\n  total_ms: parseFloat(item.json.total_ms) || 0,\n  human_input: item.json.human_input || '',\n  ai_output: item.json.ai_output || ''\n}));\n\n// Calculate statistics for each step type\nconst calculateStats = (values) => {\n  if (values.length === 0) return { avg: 0, min: 0, max: 0, total: 0 };\n  const sum = values.reduce((a, b) => a + b, 0);\n  return {\n    avg: sum / values.length,\n    min: Math.min(...values),\n    max: Math.max(...values),\n    total: sum\n  };\n};\n\nconst aiTimes = timingData.map(d => d.stepAI_ms);\nconst sheetTimes = timingData.map(d => d.stepSheet_ms);\nconst totalTimes = timingData.map(d => d.total_ms);\n\nconst aiStats = calculateStats(aiTimes);\nconst sheetStats = calculateStats(sheetTimes);\nconst totalStats = calculateStats(totalTimes);\n\n// Create ranked output (highest to lowest average time)\nconst rankedSteps = [\n  {\n    rank: 1,\n    step_name: aiStats.avg > sheetStats.avg ? 'AI Agent Processing' : 'Google Sheets Write',\n    avg_time_ms: Math.max(aiStats.avg, sheetStats.avg),\n    min_time_ms: aiStats.avg > sheetStats.avg ? aiStats.min : sheetStats.min,\n    max_time_ms: aiStats.avg > sheetStats.avg ? aiStats.max : sheetStats.max,\n    total_time_ms: aiStats.avg > sheetStats.avg ? aiStats.total : sheetStats.total,\n    percentage_of_total: ((Math.max(aiStats.avg, sheetStats.avg) / totalStats.avg) * 100).toFixed(2) + '%'\n  },\n  {\n    rank: 2,\n    step_name: aiStats.avg <= sheetStats.avg ? 'AI Agent Processing' : 'Google Sheets Write',\n    avg_time_ms: Math.min(aiStats.avg, sheetStats.avg),\n    min_time_ms: aiStats.avg <= sheetStats.avg ? aiStats.min : sheetStats.min,\n    max_time_ms: aiStats.avg <= sheetStats.avg ? aiStats.max : sheetStats.max,\n    total_time_ms: aiStats.avg <= sheetStats.avg ? aiStats.total : sheetStats.total,\n    percentage_of_total: ((Math.min(aiStats.avg, sheetStats.avg) / totalStats.avg) * 100).toFixed(2) + '%'\n  }\n];\n\n// Add summary row\nrankedSteps.push({\n  rank: '',\n  step_name: 'TOTAL WORKFLOW',\n  avg_time_ms: totalStats.avg,\n  min_time_ms: totalStats.min,\n  max_time_ms: totalStats.max,\n  total_time_ms: totalStats.total,\n  percentage_of_total: '100%'\n});\n\nreturn rankedSteps.map(step => ({ json: step }));"
+      },
+      "id": "60f0eca2-d9e0-4a36-8436-e240354c6a53",
+      "name": "Analyze and Rank Tasks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1M0oQaXEyO0aPu97mfLALfmsiQWS0oeXM9UL5XAH6ZmQ/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M0oQaXEyO0aPu97mfLALfmsiQWS0oeXM9UL5XAH6ZmQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "rank": "={{$json.rank}}",
+            "step_name": "={{$json.step_name}}",
+            "avg_time_ms": "={{$json.avg_time_ms}}",
+            "max_time_ms": "={{$json.max_time_ms}}",
+            "min_time_ms": "={{$json.min_time_ms}}",
+            "total_time_ms": "={{$json.total_time_ms}}",
+            "percentage_of_total": "={{$json.percentage_of_total}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "rank",
+              "displayName": "rank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "step_name",
+              "displayName": "step_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "avg_time_ms",
+              "displayName": "avg_time_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "min_time_ms",
+              "displayName": "min_time_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "max_time_ms",
+              "displayName": "max_time_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_time_ms",
+              "displayName": "total_time_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "percentage_of_total",
+              "displayName": "percentage_of_total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "17cb10c1-0cc8-46c3-81e0-5e53f637bd06",
+      "name": "Write Ranked Analysis",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1072,
+        432
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ELc0Em7RZa89BbMx",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        400,
+        336
+      ],
+      "id": "713bad09-3817-496a-b779-4f91f5244412",
+      "name": "When clicking ‘Execute workflow’"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Start Timer 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "End Timer 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Timer 1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "End Timer 1": {
+      "main": [
+        [
+          {
+            "node": "Start Timer 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Timer 2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "End Timer 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "End Timer 2": {
+      "main": [
+        [
+          {
+            "node": "Combine Timers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Timers": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Analysis Trigger": {
+      "main": [
+        []
+      ]
+    },
+    "Read Timing Data": {
+      "main": [
+        [
+          {
+            "node": "Analyze and Rank Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze and Rank Tasks": {
+      "main": [
+        [
+          {
+            "node": "Write Ranked Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read Timing Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "551a0828-66fb-49f6-81c8-9e6ea89b4406",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d1cdd7c7e0eecba57ae9fe41462796068feeea4e4bfb6bced9df49d279487c7f"
+  },
+  "id": "xSzhTMpmGHHJPVMe",
+  "tags": []
+}

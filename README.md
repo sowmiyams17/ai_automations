@@ -7,4 +7,5 @@ Exploring the power of Artificial Intelligence through intelligent workflows and
 - Execution Time Tracker
 - Human-in-the-Loop Calendar
 - Lead Generation – Emails
-
+- Log Agent Outputs
+- Multi AI Agents

@@ -6,3 +6,5 @@ Exploring the power of Artificial Intelligence through intelligent workflows and
 - Chat Agent
 - Execution Time Tracker
 - Human-in-the-Loop Calendar
+- Lead Generation – Emails
+

@@ -1,0 +1,270 @@
+{
+  "name": "CodeContext AI Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "owner": {
+          "__rl": true,
+          "value": "shruthikha",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "sample-api-project",
+          "mode": "list",
+          "cachedResultName": "sample-api-project",
+          "cachedResultUrl": "https://github.com/shruthikha/sample-api-project"
+        },
+        "events": [
+          "push"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0d1257e7-8718-4b56-b286-72dfdc0c7e2d",
+      "name": "Github Trigger",
+      "webhookId": "0b443cfd-c14e-4b4e-bdac-f952d6d0ebe0",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "dfpHpEnOA9ARvwx0",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "file",
+        "operation": "list",
+        "owner": {
+          "__rl": true,
+          "value": "shruthikha",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "list",
+          "value": "sample-api-project"
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b2fc1005-5989-414e-9913-5f6f15de6e92",
+      "name": "List files",
+      "webhookId": "1df02779-bd24-4b6f-81e7-8e035398d920",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "dfpHpEnOA9ARvwx0",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are an expert backend developer and API documentation generator.\n\nYour task is to analyze backend source code and automatically extract API information.\n\nFrom the provided code, identify:\n\n1. API endpoints\n2. HTTP methods (GET, POST, PUT, DELETE, PATCH)\n3. Path parameters\n4. Query parameters\n5. Request body schema\n6. Response structure\n7. Status codes\n8. Authentication requirements (if present)\n\nThen generate:\n\nA) A clean API endpoint list\nB) Short developer documentation\nC) An OpenAPI 3.0 YAML specification\nD) Example request and response\n\nIf the input does not contain backend code, explain that clearly.\n\nAlso generate a Mermaid sequence diagram showing the API request flow between Client, Server, and Database.\n\nReturn the diagram using Mermaid syntax inside a markdown code block.\nBackend source code:\n\n{{ $json.data }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "af8e6adb-11f8-426f-a379-ef33cd43233f",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "XDfn8HKN9wCzQla4",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "file",
+        "operation": "get",
+        "owner": {
+          "__rl": true,
+          "value": "shruthikha",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "sample-api-project",
+          "mode": "list",
+          "cachedResultName": "sample-api-project",
+          "cachedResultUrl": "https://github.com/shruthikha/sample-api-project"
+        },
+        "filePath": "api.js",
+        "additionalParameters": {}
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "3db33a86-1849-4371-859e-643a3a6d6234",
+      "name": "Get a file",
+      "webhookId": "72af195a-f89f-497b-b21d-a065c41d57b4",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "dfpHpEnOA9ARvwx0",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "file",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "shruthikha",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "sample-api-project",
+          "mode": "list",
+          "cachedResultName": "sample-api-project",
+          "cachedResultUrl": "https://github.com/shruthikha/sample-api-project"
+        },
+        "filePath": "generated-api-docs.md",
+        "fileContent": "={{ $json.output[0].content[0].text }}",
+        "commitMessage": "Add generated API docs from CodeContext AI Generator"
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "9c9d60f7-12ab-4f95-ae29-0a9ca8a75391",
+      "name": "Edit a file",
+      "webhookId": "a1be4542-7c78-42ae-90f5-917b5a79345a",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "dfpHpEnOA9ARvwx0",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $item(1).$json.download_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "b17944d6-1855-4a6f-b4df-b0308a2faaa3",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Github Trigger": {
+      "main": [
+        [
+          {
+            "node": "List files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List files": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Edit a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "673e511a-a63b-4d36-a880-f7c0adc24724",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ef2aaafa541f5e18be3bf05607f9b73166f41212f130de6337591f8f4d74e933"
+  },
+  "id": "mGAjPlr3dpE8YmGz",
+  "tags": []
+}

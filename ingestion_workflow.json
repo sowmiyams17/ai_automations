@@ -1,0 +1,324 @@
+{
+  "name": "Olympics RAG - Data Ingestion",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "start-node",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "title": "History of the Olympics"
+      },
+      "id": "wikipedia-olympics",
+      "name": "Wikipedia - Olympics History",
+      "type": "n8n-nodes-base.wikipedia",
+      "typeVersion": 1,
+      "position": [460, 200]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "title": "Olympic Games"
+      },
+      "id": "wikipedia-games",
+      "name": "Wikipedia - Olympic Games",
+      "type": "n8n-nodes-base.wikipedia",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "title": "Ancient Olympic Games"
+      },
+      "id": "wikipedia-ancient",
+      "name": "Wikipedia - Ancient Olympics",
+      "type": "n8n-nodes-base.wikipedia",
+      "typeVersion": 1,
+      "position": [460, 400]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "title": "Summer Olympic Games"
+      },
+      "id": "wikipedia-summer",
+      "name": "Wikipedia - Summer Olympics",
+      "type": "n8n-nodes-base.wikipedia",
+      "typeVersion": 1,
+      "position": [460, 500]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "title": "Winter Olympic Games"
+      },
+      "id": "wikipedia-winter",
+      "name": "Wikipedia - Winter Olympics",
+      "type": "n8n-nodes-base.wikipedia",
+      "typeVersion": 1,
+      "position": [460, 600]
+    },
+    {
+      "parameters": {},
+      "id": "merge-documents",
+      "name": "Merge All Documents",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [680, 400]
+    },
+    {
+      "parameters": {
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $json.title }}"
+              },
+              {
+                "name": "url",
+                "value": "={{ $json.url }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "extract-document-text",
+      "name": "Extract Document Text",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [900, 400]
+    },
+    {
+      "parameters": {
+        "chunkSize": 1000,
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "id": "text-splitter",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [1120, 400]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "openai-embeddings",
+      "name": "OpenAI Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1,
+      "position": [1340, 520],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-credentials",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "olympics-rag",
+          "mode": "list",
+          "cachedResultName": "olympics-rag"
+        },
+        "options": {}
+      },
+      "id": "pinecone-vector-store",
+      "name": "Pinecone Vector Store - Insert",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1,
+      "position": [1340, 400],
+      "credentials": {
+        "pineconeApi": {
+          "id": "pinecone-credentials",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "options": {}
+      },
+      "id": "insert-documents",
+      "name": "Insert Documents to Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1,
+      "position": [1340, 280]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Count the number of documents processed\nconst items = $input.all();\nconst count = items.length;\n\nreturn {\n  json: {\n    message: `Successfully processed and stored ${count} document chunks`,\n    timestamp: new Date().toISOString(),\n    totalChunks: count\n  }\n};"
+      },
+      "id": "summary-output",
+      "name": "Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1560, 400]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Wikipedia - Olympics History",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Wikipedia - Olympic Games",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Wikipedia - Ancient Olympics",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Wikipedia - Summer Olympics",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Wikipedia - Winter Olympics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia - Olympics History": {
+      "main": [
+        [
+          {
+            "node": "Merge All Documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia - Olympic Games": {
+      "main": [
+        [
+          {
+            "node": "Merge All Documents",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wikipedia - Ancient Olympics": {
+      "main": [
+        [
+          {
+            "node": "Merge All Documents",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Wikipedia - Summer Olympics": {
+      "main": [
+        [
+          {
+            "node": "Merge All Documents",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Wikipedia - Winter Olympics": {
+      "main": [
+        [
+          {
+            "node": "Merge All Documents",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Merge All Documents": {
+      "main": [
+        [
+          {
+            "node": "Extract Document Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Document Text": {
+      "main": [
+        [
+          {
+            "node": "Recursive Character Text Splitter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store - Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store - Insert": {
+      "main": [
+        [
+          {
+            "node": "Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store - Insert",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2024-12-18T00:00:00.000Z",
+  "versionId": "1"
+}
